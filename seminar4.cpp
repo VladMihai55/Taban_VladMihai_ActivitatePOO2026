@@ -13,6 +13,7 @@ private:
 	const int id;
 	static int contor;
 public:
+	friend class Student;
 	Telefon() : id(contor++)
 	{
 		this->rezolutie = 5.3;
@@ -74,6 +75,31 @@ public:
 		delete[] memorieAplicatii;
 	}
 
+	Telefon operator=(const Telefon& t)
+	{
+		if (this != &t)
+		{
+			this->rezolutie = t.rezolutie;
+			this->memorie = t.memorie;
+			this->model = t.model;
+			if (this->producator != NULL)
+				delete[] this->producator;
+			this->producator = new char[strlen(t.producator) + 1];
+			strcpy_s(producator, strlen(t.producator) + 1, t.producator);
+			this->pret = t.pret;
+			this->nrAplicatii = t.nrAplicatii;
+			if (this->memorieAplicatii != NULL)
+				delete[] this->memorieAplicatii;
+			this->memorieAplicatii = new float[this->nrAplicatii];
+			for (int i = 0;i < this->nrAplicatii;i++)
+			{
+				this->memorieAplicatii[i] = t.memorieAplicatii[i];
+			}
+		}
+			return *this;
+		
+	}
+
 	float getPret()
 	{
 		return this->pret;
@@ -96,6 +122,21 @@ public:
 		this->producator = new char[strlen(producator) + 1];
 		strcpy_s(this->producator, strlen(producator) + 1, producator);
 	}
+
+	Telefon operator+(const Telefon &t)
+	{
+		Telefon result = *this;
+		result.pret = this->pret + t.pret;
+		return result;
+	}
+
+	Telefon operator+(float crestere) const
+	{
+		Telefon result;
+		result.pret = this->pret + crestere;
+		return result;
+	}
+	
 
 	void afisare() {
 		cout << "Rezolutie: " << this->rezolutie << "\n";
@@ -130,6 +171,13 @@ public:
 };
 int Telefon::contor = 1000;
 
+Telefon operator+(float crestere,Telefon t) 
+{
+	Telefon result=t;
+	t.setPret(t.getPret() + crestere);
+	return result;
+}
+
 float calcularePretTotal(Telefon* v, int nrTelefoane)
 {
 	float suma = 0;
@@ -163,10 +211,67 @@ void Telefon::setPret(float pret)
 	this->pret = pret;
 }
 
+class Student
+{
+	string nume;
+	Telefon telefon;
+public:
+	Student()
+	{
+		this->nume = "Popescu";
+
+	}
+	Student(string nume, Telefon telefon)
+	{
+		this->nume = nume;
+		this->telefon = telefon;
+	}
+
+	string getNume()
+	{
+		return this->nume;
+	}
+	void setNume(string nume)
+	{
+		this->nume = nume;
+	}
+
+	Telefon getTelefon()
+	{
+		return this->telefon;
+	}
+
+	void setTelefon(const Telefon &t)
+	{
+		this->telefon = t;
+	}
+
+	bool poateInstalaAplicatia(float memorieNecesara)
+	{
+		return (memorieNecesara < this->telefon.calculeazaMemorieLibera());
+	}
+
+	void afisareInformatie()
+	{
+		cout << this->nume << " are un telefon cu "<< this->telefon.memorie<< " gb memorie.";
+	}
+};
+
 void main() {
 
 	Telefon t;
-	Telefon t2(t);
+	Telefon t2(6.3,512);
 	Telefon t3 = t;
-	cout << calculeazaPretPerAplicatie(t);
+	t = t2;
+	t2 = t2;
+	/*cout << t2.getProducator();
+	cout << calculeazaPretPerAplicatie(t);*/
+
+	Student s("Andrei", t2);
+	cout << "Numele studentului= " << s.getNume() << endl;
+	cout << s.getTelefon().getProducator()<<endl;
+	s.afisareInformatie();
+	Telefon t4 = t2 + t;
+	Telefon t5 = t2 + 10;
+	Telefon t6 = 10 + t2;
 }
