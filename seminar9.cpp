@@ -1,6 +1,6 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include<iostream>
-#include <fstream>
+#include<fstream>
 using namespace std;
 
 class Telefon {
@@ -188,24 +188,34 @@ public:
 	friend ostream& operator<<(ostream& out, const Telefon& actual)
 	{
 		out << "Id: " << actual.id << endl;
-		out << "Producator: " << actual.producator << endl;
+		out << "Producator: " << (actual.producator != NULL ? actual.producator : "Necunoscut") << endl;
+		out << "Model: " << actual.model << endl;
 		out << "Pret: " << actual.pret << endl;
 		out << "Memorie: " << actual.memorie << endl;
 		out << "Nr de aplicatii: " << actual.nrAplicatii << endl;
 		out << "Memorie aplicatii: ";
-		for (int i = 0;i < actual.nrAplicatii - 1;i++)
-			out << actual.memorieAplicatii[i] << ", ";
-		out << actual.memorieAplicatii[actual.nrAplicatii - 1] << ".";
+		if (actual.nrAplicatii > 0 && actual.memorieAplicatii != NULL)
+		{
+			for (int i = 0; i < actual.nrAplicatii - 1; i++)
+				out << actual.memorieAplicatii[i] << ", ";
+			out << actual.memorieAplicatii[actual.nrAplicatii - 1] << ".";
+		}
+		else
+		{
+			out << "Nicio aplicatie.";
+		}
 		out << endl;
 		return out;
 	}
+	//operatorul << fisiere
+
 	friend ofstream& operator<<(ofstream& out, const Telefon& actual)
 	{
 		out << actual.id << endl;
-		out <<actual.producator << endl;
-		out <<actual.pret << endl;
-		out <<actual.memorie << endl;
-		out <<actual.nrAplicatii << endl;
+		out << actual.producator << endl;
+		out << actual.pret << endl;
+		out << actual.memorie << endl;
+		out << actual.nrAplicatii << endl;
 		for (int i = 0;i < actual.nrAplicatii - 1;i++)
 			out << actual.memorieAplicatii[i] << " ";
 		out << actual.memorieAplicatii[actual.nrAplicatii - 1];
@@ -236,31 +246,27 @@ public:
 			in >> actual.memorieAplicatii[i];
 		return in;
 	}
+
+	//operator >> fisier
 	friend ifstream& operator>>(ifstream& in, Telefon& actual)
 	{
-		int var = actual.id;
-		in >> var;
+		int var;
 		char buffer[20];
-		in.getline(buffer,2);
+		in >> var;
+		in.getline(buffer, 2);
 		in.getline(buffer, 20);
 		if (actual.producator != 0)
-		{
 			delete[] actual.producator;
-		}
 		actual.producator = new char[strlen(buffer) + 1];
 		strcpy_s(actual.producator, strlen(buffer) + 1, buffer);
 		in >> actual.pret;
 		in >> actual.memorie;
 		in >> actual.nrAplicatii;
 		if (actual.memorieAplicatii != 0)
-		{
 			delete[] actual.memorieAplicatii;
-		}
 		actual.memorieAplicatii = new float[actual.nrAplicatii];
-		for (int i = 1;i < actual.nrAplicatii;i++)
-		{
+		for (int i = 0;i < actual.nrAplicatii;i++)
 			in >> actual.memorieAplicatii[i];
-		}
 		return in;
 	}
 
@@ -306,8 +312,97 @@ public:
 		return true;
 	}
 
+	void scrieInFisierBinar(fstream& fis)
+	{
+		/*float rezolutie;
+		float memorie;
+		string model;
+		char* producator;
+		float pret;
+		int nrAplicatii;
+		float* memorieAplicatii;*/
+		fis.write((char*)&this->rezolutie, sizeof(this->rezolutie));
+		fis.write((char*)&this->memorie, sizeof(this->memorie));
+		int n;
+		n = strlen(this->producator);
+		fis.write((char*)&n, sizeof(int));
+		for (int i = 0;i < n;i++)
+		{
+			fis.write((char*)&this->producator[i], sizeof(char));
+		}
+		n = this->model.size();
+		fis.write((char*)&n, sizeof(n));
+		for (int i = 0;i < n;i++)
+		{
+			fis.write((char*)&this->model[i], sizeof(char));
+		}
+		fis.write((char*)&this->pret, sizeof(this->pret));
+		fis.write((char*)&this->nrAplicatii, sizeof(this->nrAplicatii));
+		for (int i = 0;i < nrAplicatii; i++)
+		{
+			fis.write((char*)&this->memorieAplicatii[i], sizeof(float));
+		}
+	}
 
+	void citireDinFisierBinar(fstream& fis)
+	{
+		if (!fis.is_open())
+		{
+			return;
+		}
 
+		fis.read((char*)&this->rezolutie, sizeof(this->rezolutie));
+		fis.read((char*)&this->memorie, sizeof(this->memorie));
+
+		int n = 0;
+		fis.read((char*)&n, sizeof(n));
+		if (n < 0)
+		{
+			return;
+		}
+
+		if (this->producator != NULL)
+		{
+			delete[] this->producator;
+		}
+		this->producator = new char[n + 1];
+		if (n > 0)
+		{
+			fis.read(this->producator, n);
+		}
+		this->producator[n] = '\0';
+
+		int lungimeModel = 0;
+		fis.read((char*)&lungimeModel, sizeof(lungimeModel));
+		if (lungimeModel < 0)
+		{
+			return;
+		}
+
+		string aux(lungimeModel, '\0');
+		if (lungimeModel > 0)
+		{
+			fis.read(&aux[0], lungimeModel);
+		}
+		this->model = aux;
+
+		fis.read((char*)&this->pret, sizeof(this->pret));
+		fis.read((char*)&this->nrAplicatii, sizeof(this->nrAplicatii));
+		if (this->nrAplicatii < 0)
+		{
+			return;
+		}
+
+		if (this->memorieAplicatii != NULL)
+		{
+			delete[] this->memorieAplicatii;
+		}
+		this->memorieAplicatii = new float[this->nrAplicatii];
+		if (this->nrAplicatii > 0)
+		{
+			fis.read((char*)this->memorieAplicatii, this->nrAplicatii * sizeof(float));
+		}
+	}
 	void afisare() {
 		cout << "Rezolutie: " << this->rezolutie << "\n";
 		cout << "Memorie: " << this->memorie << "\n";
@@ -466,10 +561,11 @@ public:
 	friend ofstream& operator<<(ofstream& out, const TelefonPliabil& tp)
 	{
 		out << (Telefon)tp;
-		out<< tp.nrPlieri << endl;
-		out<< tp.dimensiuneRedusa << endl;
+		out << tp.nrPlieri << endl;
+		out << tp.dimensiuneRedusa<<endl;
 		return out;
 	}
+
 	friend istream& operator>>(istream& in, TelefonPliabil& tp)
 	{
 		cout << "Telefon: ";
@@ -483,10 +579,11 @@ public:
 	}
 	friend ifstream& operator>>(ifstream& in, TelefonPliabil& tp)
 	{
-		in>> (Telefon&)tp;
+		in >> (Telefon&)tp;
 		in >> tp.nrPlieri;
 		in >> tp.dimensiuneRedusa;
 		return in;
+
 	}
 	int getNrPlieri()
 	{
@@ -518,44 +615,29 @@ public:
 		numarTelefoane = 0;
 		while (!fisier.eof())
 		{
-			numarTelefoane++;
-			TelefonPliabil* aux=new TelefonPliabil[numarTelefoane];
-			for (int i = 0;i < numarTelefoane-1;i++)
+			numarTelefoane += 1;
+			TelefonPliabil* aux = new TelefonPliabil[numarTelefoane];
+			for (int i = 0;i < numarTelefoane - 1;i++)
 			{
 				aux[i] = (*tp)[i];
 			}
 			fisier >> aux[numarTelefoane - 1];
 			if (*tp)
-			{
 				delete[] * tp;
-			}
 			*tp = aux;
 		}
+
 		fisier.close();
 	}
 };
+
 void main() {
-
-	/*ofstream fisier("fisier.txt",ios::ate);
-	Telefon t(5.2, 16);
-	fisier << t;*/
-	/*ifstream fisier2("fisier2.txt", ios::in);
-	Telefon t1;
-	fisier2 >> t1;
-	cout << t1;*/
-	/*ofstream fisier1("telefonPliabil.txt", ios::app);
-	TelefonPliabil tp1(2,3,123,43,"dorin","mitrut",99999,4, new float[4]{2.3,4.6,7.8,5.5});
-	fisier1 << tp1;*/
-	/*TelefonPliabil tp2;*/
-	/*ifstream fisier3("telefonPliabil.txt", ios::in);
-	fisier3 >> tp2;
-	cout << tp2;*/
-	TelefonPliabil* tp=NULL;
-	int nrTelefoane = 0;
-	TelefonPliabil::citireVectorTelefoane("telefonPliabil.txt", nrTelefoane, &tp);
-	for (int i = 0;i < nrTelefoane;i++)
-	{
-		cout << tp[i];
-	}
-
+	/*fstream fisierb("fisierb.txt", ios::out|ios::binary);
+	Telefon t1(16.2,32,"iPhone 16", "Apple",6000,2,new float[2]{4.6,7.8});
+	t1.scrieInFisierBinar(fisierb);
+	fisierb.close();*/
+	fstream fisierc("fisierb.txt", ios::in | ios::binary);
+	Telefon t;
+	t.citireDinFisierBinar(fisierc);
+	cout << t;
 }
