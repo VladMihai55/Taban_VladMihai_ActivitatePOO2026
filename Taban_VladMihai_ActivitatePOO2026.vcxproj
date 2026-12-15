@@ -139,7 +139,9 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="pregatireTEST.cpp" />
+    <ClCompile Include="pregatireTEST1.cpp" />
+    <ClCompile Include="pregatireTEST2.cpp" />
+    <ClCompile Include="pregatireTEST3.cpp" />
     <ClCompile Include="seminar2.cpp" />
     <ClCompile Include="seminar3.cpp" />
     <ClCompile Include="seminar4.cpp" />

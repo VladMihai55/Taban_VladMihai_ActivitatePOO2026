@@ -33,7 +33,13 @@
     <ClCompile Include="seminar9.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="pregatireTEST.cpp">
+    <ClCompile Include="pregatireTEST1.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="pregatireTEST2.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="pregatireTEST3.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
